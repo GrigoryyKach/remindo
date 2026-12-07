@@ -533,19 +533,22 @@ unsafe fn draw(dc: HDC, w: i32, h: i32, edit_empty: bool, text: &str) {
         }
         // The input field and the clock.
         round_rect(dc, rc(13.0, 13.0, W - 13.0, 53.0), px(10.0, sc), pal.input, Some(pal.line_hi));
-        let (cx, cy) = (px(33.0, sc), px(33.0, sc));
-        let pen = CreatePen(PS_SOLID, ((1.5 * sc).round() as i32).max(1), rgb(pal.accent));
-        let old_pen = SelectObject(dc, pen as _);
-        let old_brush = SelectObject(dc, GetStockObject(NULL_BRUSH));
-        let r = px(7.4, sc);
-        Ellipse(dc, cx - r, cy - r, cx + r, cy + r);
-        MoveToEx(dc, cx, cy, std::ptr::null_mut());
-        LineTo(dc, cx, cy - px(4.5, sc));
-        MoveToEx(dc, cx, cy, std::ptr::null_mut());
-        LineTo(dc, cx + px(3.4, sc), cy + px(2.0, sc));
-        SelectObject(dc, old_pen);
-        SelectObject(dc, old_brush);
-        DeleteObject(pen as _);
+        // The Lucide clock, rasterised (anti-aliased, round caps) over the field colour and blitted.
+        let size = px(18.0, sc).max(8) as usize;
+        let hex = |c: Color32| (c.r() as u32) << 16 | (c.g() as u32) << 8 | c.b() as u32;
+        let clock = crate::clockicon::render(size, hex(pal.accent), hex(pal.input));
+        let (ox, oy) = (px(33.0, sc) - size as i32 / 2, px(33.0, sc) - size as i32 / 2);
+        let mut bi: BITMAPINFO = std::mem::zeroed();
+        bi.bmiHeader = BITMAPINFOHEADER {
+            biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
+            biWidth: size as i32,
+            biHeight: -(size as i32),
+            biPlanes: 1,
+            biBitCount: 32,
+            biCompression: 0,
+            ..std::mem::zeroed()
+        };
+        SetDIBitsToDevice(dc, ox, oy, size as u32, size as u32, 0, 0, 0, size as u32, clock.bgra.as_ptr() as *const core::ffi::c_void, &bi, DIB_RGB_COLORS);
 
         // The preview line, on the same left edge as the input text.
         let t = strings::TABLE.get(s.lang);

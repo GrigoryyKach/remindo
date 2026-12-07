@@ -294,7 +294,7 @@ impl Settings {
         if nav_row(ui, p, widgets::Icon::Clock, &label, self.nav == Nav::Timers).clicked() {
             self.nav = Nav::Timers;
         }
-        if nav_row(ui, p, widgets::Icon::Repeat, t.nav_history, self.nav == Nav::History).clicked() {
+        if nav_row(ui, p, widgets::Icon::History, t.nav_history, self.nav == Nav::History).clicked() {
             self.nav = Nav::History;
         }
         let h = ui.available_height();

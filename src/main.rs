@@ -19,6 +19,7 @@ mod hotkey;
 #[allow(dead_code)]
 mod i18n;
 mod ipc;
+mod lucide;
 #[allow(dead_code)]
 mod nimvoro;
 mod parse;
@@ -44,6 +45,8 @@ mod tray;
 #[cfg(not(windows))]
 #[path = "tray_linux.rs"]
 mod tray;
+#[cfg(windows)]
+mod clockicon;
 #[cfg(windows)]
 mod nativepopup;
 #[cfg(windows)]

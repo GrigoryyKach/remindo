@@ -121,4 +121,4 @@ Without the launcher, the **Update** button updates the app by itself: it downlo
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). The bundled IBM Plex fonts are licensed under the SIL Open Font License 1.1 (`assets/fonts/OFL.txt`).
+MIT, see [LICENSE](LICENSE). The bundled IBM Plex fonts are licensed under the SIL Open Font License 1.1 (`assets/fonts/OFL.txt`). The interface icons are [Lucide](https://lucide.dev) (ISC, `assets/fonts/LICENSE-lucide.txt`).
