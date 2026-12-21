@@ -37,12 +37,15 @@ mod tray_common;
 mod update_ui;
 #[cfg(windows)]
 mod platform;
-#[cfg(not(windows))]
+#[cfg(target_os="macos")]
+#[path="platform_mac.rs"]
+mod platform;
+#[cfg(target_os="linux")]
 #[path = "platform_linux.rs"]
 mod platform;
-#[cfg(windows)]
+#[cfg(any(windows,target_os="macos"))]
 mod tray;
-#[cfg(not(windows))]
+#[cfg(target_os="linux")]
 #[path = "tray_linux.rs"]
 mod tray;
 #[cfg(windows)]
@@ -51,9 +54,12 @@ mod clockicon;
 mod nativepopup;
 #[cfg(windows)]
 mod winloop;
-#[cfg(unix)]
+#[cfg(target_os="macos")]
+#[path="macloop.rs"]
 mod unixloop;
-#[cfg(unix)]
+#[cfg(target_os="linux")]
+mod unixloop;
+#[cfg(target_os="linux")]
 mod x11grab;
 
 /// The repository, kept in one place (About page and the update check).

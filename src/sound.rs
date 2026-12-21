@@ -77,6 +77,10 @@ pub fn play_now() {
     if !path.exists() {
         let _ = std::fs::write(&path, wav());
     }
+    if cfg!(target_os="macos") {
+        let _ = Command::new("/usr/bin/afplay").arg(path).status();
+        return;
+    }
     // The first player that exists wins: PulseAudio, PipeWire, ALSA.
     for (cmd, args) in [("paplay", vec![]), ("pw-play", vec![]), ("aplay", vec!["-q"])] {
         if Command::new(cmd).args(&args).arg(&path).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().is_ok() {

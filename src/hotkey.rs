@@ -122,7 +122,30 @@ impl Hotkey {
         (self.alt as u32) | (self.ctrl as u32) << 1 | (self.shift as u32) << 2 | (self.win as u32) << 3
     }
 
-    /// The parts for drawing key caps: `["Ctrl", "Alt", "Space"]`.
+    // Only the UI uses platform names. Keep the saved format and registration stable.
+    fn labels_for(&self, mac: bool) -> Vec<String> {
+        let mut parts = self.parts();
+        if mac {
+            for part in &mut parts {
+                *part = match part.as_str() {
+                    "Ctrl" => "Control".into(),
+                    "Alt" => "Option".into(),
+                    "Win" | "Super" => "Command".into(),
+                    _ => continue,
+                };
+            }
+        }
+        parts
+    }
+
+    pub fn keycaps(&self) -> Vec<String> {
+        self.labels_for(cfg!(target_os = "macos"))
+    }
+
+    pub fn label(spec: &str) -> String {
+        Self::parse(spec).map(|h| h.keycaps().join("+")).unwrap_or_else(|| spec.to_owned())
+    }
+
     pub fn parts(&self) -> Vec<String> {
         let mut v = Vec::new();
         if self.ctrl {
@@ -246,6 +269,15 @@ fn key_name(key: egui::Key) -> Option<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn platform_labels_preserve_binding() {
+        let h = Hotkey::default();
+        assert_eq!(h.labels_for(true).join("+"), "Control+Option+R");
+        assert_eq!(h.labels_for(false).join("+"), "Ctrl+Alt+R");
+        assert_eq!(Hotkey::parse("Win+Alt+X").unwrap().labels_for(true).join("+"), "Option+Command+X");
+        assert_eq!(h.to_string(), "Ctrl+Alt+R");
+    }
 
     #[test]
     fn default_is_ctrl_alt_r() {

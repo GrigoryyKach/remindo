@@ -46,7 +46,8 @@
   "asset": "Remindo-win-x64.zip",
   "platforms": [
     "windows",
-    "linux"
+    "linux",
+    "macos"
   ],
   "requirements": [
     "Windows 10/11 x64"
@@ -132,5 +133,12 @@
         "requirements": "Linux x86_64 із сеансом X11 (глобальне скорочення; у Wayland призначте системне скорочення на «remindo --new»), GTK 3 і libayatana-appindicator3 (значок у треї; у GNOME потрібне розширення AppIndicator), xdg-utils, а для звуку paplay, pw-play або aplay"
       }
     }
+  },
+  "macos": {
+    "asset": "Remindo-macos-arm64.tar.gz",
+    "exe": "Remindo.app",
+    "requirements": [
+      "macOS · Apple Silicon"
+    ]
   }
 }

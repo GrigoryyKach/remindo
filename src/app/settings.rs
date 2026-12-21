@@ -340,7 +340,7 @@ impl Settings {
                             theme::hint(ui, t.no_timers_hint, p);
                             ui.add_space(12.0);
                             ui.horizontal(|ui| {
-                                let parts = Hotkey::parse(&hotkey).map(|h| h.parts()).unwrap_or_default();
+                                let parts = Hotkey::parse(&hotkey).map(|h| h.keycaps()).unwrap_or_default();
                                 let w: f32 = parts.iter().map(|s| s.chars().count() as f32 * 8.0 + 30.0).sum();
                                 ui.add_space(((ui.available_width() - w) / 2.0).max(0.0));
                                 for part in &parts {
@@ -660,7 +660,7 @@ impl Settings {
         let current = if st.hotkey.is_empty() { self.cfg.hotkey.clone() } else { st.hotkey.clone() };
         ui.horizontal(|ui| {
             ui.vertical(|ui| {
-                ui.set_width(ui.available_width() - 250.0);
+                ui.set_width(ui.available_width() - if cfg!(target_os = "macos") { 315.0 } else { 250.0 });
                 ui.spacing_mut().item_spacing.y = 2.0;
                 ui.label(RichText::new(t.hotkey).font(theme::reg(14.0)).color(p.text));
                 theme::hint(ui, if self.recording { t.hotkey_recording } else { t.hotkey_hint }, p);
@@ -680,7 +680,7 @@ impl Settings {
                         self.recording = true;
                         self.hk_msg = None;
                     }
-                    let parts = Hotkey::parse(&current).map(|h| h.parts()).unwrap_or_default();
+                    let parts = Hotkey::parse(&current).map(|h| h.keycaps()).unwrap_or_default();
                     for part in parts.iter().rev() {
                         theme::keycap(ui, part, p);
                     }
@@ -737,7 +737,7 @@ impl Settings {
                 (saved, true)
             } else {
                 let keep = if old.is_empty() { cfg_hotkey } else { old };
-                (taken.replace("{hk}", &spec).replace("{old}", &keep), false)
+                (taken.replace("{hk}", &Hotkey::label(&spec)).replace("{old}", &Hotkey::label(&keep)), false)
             };
             if let Ok(mut g) = out.lock() {
                 *g = Some(result);
