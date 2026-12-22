@@ -1,6 +1,11 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")"
+if [ "$(uname -s)-$(uname -m)" != "Darwin-arm64" ]; then
+  echo "package-macos.sh needs macOS on Apple Silicon (arm64)" >&2
+  exit 1
+fi
+version=$(grep -m1 -E '^version\s*=' Cargo.toml | sed -E 's/.*"(.+)".*/\1/')
 cargo build --release --locked
 project="$PWD"
 cd "${CARGO_TARGET_DIR:-target}/release"
@@ -12,15 +17,15 @@ for n in 16 32 128 256 512; do
   if [ "$n" -lt 512 ]; then sips -z "$((2*n))" "$((2*n))" "$project/assets/icon.png" --out "Remindo.iconset/icon_${n}x${n}@2x.png" >/dev/null; fi
 done
 iconutil -c icns Remindo.iconset -o "$app/Contents/Resources/Remindo.icns"
-cat > "$app/Contents/Info.plist" <<'PLIST'
+cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>Remindo</string>
 <key>CFBundleIdentifier</key><string>local.remindo</string>
 <key>CFBundleName</key><string>Remindo</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.0.3</string>
-<key>CFBundleVersion</key><string>1.0.3</string>
+<key>CFBundleShortVersionString</key><string>$version</string>
+<key>CFBundleVersion</key><string>$version</string>
 <key>CFBundleIconFile</key><string>Remindo.icns</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>

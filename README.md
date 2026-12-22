@@ -1,6 +1,6 @@
 # Remindo
 
-Quick timers from a hotkey, for Windows and Linux. Press a shortcut, type `in 15 minutes turn off the stove` (or `через 15 минут выключить плиту`, or `через 15 хвилин вимкнути плиту`), press Enter, and a small window pops up when the time comes. It lives in the tray, keeps your timers across restarts and reboots, and works offline. No account, no cloud. Part of the [NIMVORO](https://github.com/GrigoryyKach/nimvoro) suite.
+Quick timers from a hotkey, for Windows, Linux and macOS (Apple Silicon). Press a shortcut, type `in 15 minutes turn off the stove` (or `через 15 минут выключить плиту`, or `через 15 хвилин вимкнути плиту`), press Enter, and a small window pops up when the time comes. It lives in the tray, keeps your timers across restarts and reboots, and works offline. No account, no cloud. Part of the [NIMVORO](https://github.com/GrigoryyKach/nimvoro) suite.
 
 ![Quick input](assets/screenshots/dark-en-popup.png)
 
@@ -27,6 +27,19 @@ Quick timers from a hotkey, for Windows and Linux. Press a shortcut, type `in 15
 | Tomorrow | Compact form | Needs a time |
 |---|---|---|
 | ![Tomorrow](assets/screenshots/dark-en-popup-tomorrow.png) | ![Compact](assets/screenshots/dark-ru-popup-compact.png) | ![Hint](assets/screenshots/dark-en-popup-hint.png) |
+
+## macOS
+
+Apple Silicon (M1 or newer) only; there is no Intel build.
+
+**Install.** The recommended way is the NIMVORO launcher. If you download `Remindo-macos-arm64.tar.gz` from the release in a browser instead, unpack it, move `Remindo.app` to Applications and open it. The app is signed ad hoc and not notarised, so macOS blocks the first start: open **System Settings → Privacy & Security** and press **Open Anyway**.
+
+**What differs on a Mac:**
+
+- Remindo lives in the menu bar, without a Dock icon. A click on the icon opens the quick input; the menu is on the right click.
+- The default shortcut is **Control+Option+R**. The quick input is the egui window (a separate process), as on Linux.
+- Data is in `~/Library/Application Support/Remindo`. Autostart is `~/Library/LaunchAgents/local.remindo.plist`. The chime is played by `afplay`.
+- There is no one-click self-update: update through the NIMVORO launcher, or download the new archive from the release page that the Update button opens.
 
 ## The parser
 
@@ -74,7 +87,7 @@ The default is **Ctrl+Alt+R**. Ctrl+Alt+Space, the first choice, turned out to b
 
 ## Data
 
-Everything is in `%APPDATA%\Remindo` (`~/.config/Remindo` on Linux), or the folder in `REMINDO_DATA_DIR`:
+Everything is in `%APPDATA%\Remindo` (`~/.config/Remindo` on Linux, `~/Library/Application Support/Remindo` on macOS), or the folder in `REMINDO_DATA_DIR`:
 
 - `config.json`: language, theme, shortcut, sound, update check, window size.
 - `timers.json`: active timers, finished ones waiting to be closed, the history. Written atomically (a temporary file, then a rename) after every change. It has a schema version; an older file is backed up (`timers.json.bak-v0`) and migrated, a file from a newer version is moved aside untouched, and a broken file is moved to `timers.json.bad-<time>` and Remindo starts clean. Settings shows a notice in each case.
@@ -84,7 +97,7 @@ On start, the language is the `language` in `config.json`, else the one in the `
 
 ## Autostart
 
-Settings has the toggle. On Windows it is the `Remindo` value in `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (`"<exe>" --background`); on Linux a `.desktop` file in `~/.config/autostart`. Settings shows the real state. A test instance with its own data folder uses a private registry key or folder and never touches the real one.
+Settings has the toggle. On Windows it is the `Remindo` value in `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (`"<exe>" --background`); on Linux a `.desktop` file in `~/.config/autostart`; on macOS a LaunchAgent in `~/Library/LaunchAgents`. Settings shows the real state. A test instance with its own data folder uses a private registry key or folder and never touches the real one.
 
 ## Privacy
 
@@ -99,7 +112,7 @@ cargo build --release   # target\release\Remindo.exe (target/release/Remindo on 
 cargo test
 ```
 
-Locally the GNU toolchain is used; CI (`.github/workflows/release.yml`) builds with MSVC (Windows job) and on Ubuntu 22.04 (Linux job) when a `vX.Y.Z` tag is pushed and publishes `Remindo-win-x64.zip` and `Remindo-linux-x64.tar.gz` in one release. On Linux: `sudo apt install build-essential pkg-config libgtk-3-dev libayatana-appindicator3-dev libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev libxdo-dev`.
+Locally the GNU toolchain is used; CI (`.github/workflows/release.yml`) builds with MSVC (Windows job) and on Ubuntu 22.04 (Linux job) and on macOS (arm64 job, `package-macos.sh`) when a `vX.Y.Z` tag is pushed and publishes `Remindo-win-x64.zip`, `Remindo-linux-x64.tar.gz` and `Remindo-macos-arm64.tar.gz` in one release. On Linux: `sudo apt install build-essential pkg-config libgtk-3-dev libayatana-appindicator3-dev libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev libxdo-dev`.
 
 ### Test tooling (`tools/`)
 
@@ -117,7 +130,7 @@ If you find this app useful, you can support its development: <https://donatello
 
 ## Updates
 
-Without the launcher, the **Update** button updates the app by itself: it downloads the release archive from GitHub, checks its SHA-256 against the digest GitHub publishes for the asset, swaps the files (the old ones become `*.old`, are removed on the next start, and any failure rolls back) and restarts the daemon. Settings stops the running daemon first so the files can be replaced.
+On Windows and Linux, without the launcher, the **Update** button updates the app by itself: it downloads the release archive from GitHub, checks its SHA-256 against the digest GitHub publishes for the asset, swaps the files (the old ones become `*.old`, are removed on the next start, and any failure rolls back) and restarts the daemon. Settings stops the running daemon first so the files can be replaced.
 
 ## Licence
 
