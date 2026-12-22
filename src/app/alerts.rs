@@ -272,5 +272,14 @@ pub fn run(dir: PathBuf) -> eframe::Result<()> {
         None => viewport,
     };
     let options = eframe::NativeOptions { viewport, centered: pos.is_none(), ..Default::default() };
+    #[cfg(target_os="macos")]
+    let options = {
+        use winit::platform::macos::{ActivationPolicy, EventLoopBuilderExtMacOS};
+        let mut options = options;
+        options.event_loop_builder = Some(Box::new(|b| {
+            b.with_activation_policy(ActivationPolicy::Accessory).with_activate_ignoring_other_apps(false);
+        }));
+        options
+    };
     eframe::run_native("Remindo", options, Box::new(move |cc| Ok(Box::new(Alerts::new(cc, cfg)))))
 }

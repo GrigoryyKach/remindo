@@ -1,6 +1,6 @@
 [package]
 name = "remindo"
-version = "1.0.2"
+version = "1.0.3"
 edition = "2021"
 build = "build.rs"
 description = "Quick timers from a hotkey: type \"in 15 minutes turn off the stove\" and get a reminder"
@@ -27,7 +27,7 @@ windows-sys = { version = "0.61.2", features = [
     "Win32_Storage_FileSystem", "Win32_System_Pipes", "Win32_System_IO", "Win32_Media_Audio", "Win32_Graphics_Dwm",
 ] }
 
-[target.'cfg(unix)'.dependencies]
+[target.'cfg(target_os = "linux")'.dependencies]
 eframe = { version = "0.37.0", default-features = false, features = ["x11", "wayland"] }
 libc = "0.2"
 gtk = "0.18"
@@ -39,3 +39,9 @@ opt-level = 3
 strip = true
 lto = true
 codegen-units = 1
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
+global-hotkey = "0.7"
+winit = { version = "0.30", default-features = false }
+core-graphics = "0.23"

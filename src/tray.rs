@@ -73,7 +73,10 @@ pub fn update(state: TrayState) {
     if let Ok(mut p) = PENDING.lock() {
         *p = Some(state);
     }
+    #[cfg(windows)]
     crate::winloop::request_tray_refresh();
+    #[cfg(target_os="macos")]
+    crate::unixloop::refresh();
 }
 
 /// Draws the state stored by `update`. Call on the message-loop thread.
